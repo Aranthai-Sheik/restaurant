@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jolly Day Garden — Food Delivery</title>
+  <meta name="description" content="Order biryani, Chettinad dishes, and tandoori specials online from Jolly Day Garden Restaurant, Aranthangi."/>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <header class="bg-green-600 text-white shadow sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold">Jolly Day Garden</h1>
+      <nav class="hidden md:flex gap-6 text-sm">
+        <a href="#menu">Menu</a><a href="#delivery">Delivery</a><a href="#contact">Contact</a>
+      </nav>
+      <div class="flex items-center gap-4">
+        <button id="cartBtn" class="relative p-2"><i class="fas fa-shopping-cart text-xl"></i><span id="cartCount" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span></button>
+        <a href="#menu" class="px-4 py-2 bg-white text-green-600 font-semibold rounded-lg">Order Now</a>
+      </div>
+    </div>
+  </header>
+  <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+    <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-lg overflow-y-auto">
+      <div class="p-6">
+        <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold">Your Order</h2><button id="closeCart"><i class="fas fa-times text-xl text-gray-500"></i></button></div>
+        <div id="cartItems" class="space-y-4"></div>
+        <div class="mt-8 border-t pt-4">
+          <div class="flex justify-between font-bold text-lg"><span>Total:</span><span id="cartTotal">₹0</span></div>
+          <button id="checkoutBtn" class="mt-6 w-full bg-green-600 text-white py-3 rounded-lg font-semibold">Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <section class="relative bg-gray-900 text-white">
+    <img src="interior.png" class="w-full h-72 object-cover opacity-60">
+    <div class="absolute inset-0 flex flex-col justify-center items-center text-center">
+      <h2 class="text-3xl font-extrabold">Delicious Chettinad & Biryani, Delivered</h2>
+      <p class="mt-3 text-lg">Fast takeaway & home delivery in Aranthangi</p>
+      <a href="#menu" class="mt-5 px-6 py-3 bg-green-600 text-white rounded-lg font-semibold shadow">Order Online</a>
+    </div>
+  </section>
+  <section id="menu" class="max-w-6xl mx-auto px-6 py-12">
+    <h3 class="text-2xl font-bold">Popular Delivery Dishes</h3>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6"></div>
+  </section>
+  <section id="delivery" class="bg-gray-100 py-12">
+    <div class="max-w-6xl mx-auto px-6 text-center">
+      <h3 class="text-2xl font-bold">Fast Delivery & Takeaway</h3>
+      <p class="mt-3 text-gray-600">Order via phone, WhatsApp, or Swiggy/Zomato. Hot meals, delivered fresh!</p>
+      <div class="flex flex-wrap justify-center gap-4 mt-6">
+        <a href="tel:+919999999999" class="px-5 py-3 bg-green-600 text-white rounded-lg"><i class="fas fa-phone mr-2"></i>Call</a>
+        <a href="https://wa.me/919999999999" target="_blank" class="px-5 py-3 bg-green-500 text-white rounded-lg"><i class="fab fa-whatsapp mr-2"></i>WhatsApp</a>
+        <a href="#menu" class="px-5 py-3 bg-white border rounded-lg"><i class="fas fa-shopping-cart mr-2"></i>Order</a>
+      </div>
+    </div>
+  </section>
+  <footer id="contact" class="bg-green-600 text-white py-8">
+    <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-6 text-sm">
+      <div><h4 class="font-semibold">Jolly Day Garden</h4><p>Aranthangi, Pudukkottai, TN</p><p>Phone: +91 99999 99999</p></div>
+      <div><h4 class="font-semibold">Hours</h4><p>Lunch: 12–3 PM</p><p>Dinner: 7–10:30 PM</p></div>
+      <div><h4 class="font-semibold">Delivery Apps</h4><p>Swiggy & Zomato</p></div>
+    </div>
+    <p class="text-center mt-6 text-xs">© 2025 Jolly Day Garden — All rights reserved.</p>
+  </footer>
+<script>
+const menuItems=[{id:1,name:"Chicken Biryani",desc:"Fragrant basmati, tender chicken, Chettinad spices.",price:250,img:"download (1).webp"},
+{id:2,name:"Tandoori Chicken",desc:"Charcoal grilled, smoky & juicy.",price:280,img:"tandoori.jpg"},
+{id:3,name:"South Indian Thali",desc:"Veg & non-veg thali with rice, sambar & rasam.",price:220,img:"thali.jpg"},
+{id:4,name:"Chettinad Chicken Curry",desc:"Fiery & authentic Chettinad spices.",price:260,img:"chettinadu.jpg"}];
+let cart=JSON.parse(localStorage.getItem('cart'))||[];
+const menuGrid=document.querySelector('#menu .grid'),cartBtn=document.getElementById('cartBtn'),
+cartModal=document.getElementById('cartModal'),closeCart=document.getElementById('closeCart'),
+cartItems=document.getElementById('cartItems'),cartCount=document.getElementById('cartCount'),
+cartTotal=document.getElementById('cartTotal'),checkoutBtn=document.getElementById('checkoutBtn');
+const renderMenu=()=>menuItems.forEach(i=>{
+  menuGrid.innerHTML+=`<div class="bg-white rounded-lg shadow p-4">
+    <img src="${i.img}" class="w-full h-32 object-cover rounded">
+    <h4 class="mt-3 font-semibold">${i.name}</h4>
+    <p class="text-sm text-gray-600">${i.desc}</p>
+    <div class="flex justify-between mt-3">
+      <span class="font-bold">₹${i.price}</span>
+      <button class="px-3 py-1 bg-green-600 text-white rounded add" data-id="${i.id}">Add</button>
+    </div></div>`});
+const updateCart=()=>{
+  localStorage.setItem('cart',JSON.stringify(cart));
+  let total=0,count=0;cartItems.innerHTML='';
+  if(!cart.length){cartItems.innerHTML='<p class="text-center text-gray-500">Your cart is empty</p>';cartTotal.textContent='₹0';cartCount.classList.add('hidden');return;}
+  cart.forEach(i=>{
+    count+=i.quantity;total+=i.price*i.quantity;
+    cartItems.innerHTML+=`<div class="flex justify-between items-center border-b pb-2">
+      <div><h4 class="font-semibold">${i.name}</h4><p class="text-sm">₹${i.price} x ${i.quantity}</p></div>
+      <div class="flex items-center">
+        <button class="change px-2 bg-gray-200" data-id="${i.id}" data-d="-1">-</button>
+        <span class="px-2">${i.quantity}</span>
+        <button class="change px-2 bg-gray-200" data-id="${i.id}" data-d="1">+</button>
+        <button class="remove ml-2 text-red-500" data-id="${i.id}"><i class="fas fa-trash"></i></button>
+      </div></div>`});
+  cartTotal.textContent=`₹${total}`;cartCount.textContent=count;cartCount.classList.remove('hidden');
+};
+const addToCart=id=>{let i=menuItems.find(m=>m.id==id),f=cart.find(c=>c.id==id);f?f.quantity++:cart.push({...i,quantity:1});updateCart();};
+document.addEventListener('DOMContentLoaded',()=>{renderMenu();updateCart();});
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('add')) addToCart(+e.target.dataset.id);
+  if(e.target.classList.contains('change')){let it=cart.find(i=>i.id==e.target.dataset.id);it.quantity+=+e.target.dataset.d;if(it.quantity<=0)cart=cart.filter(x=>x.id!=it.id);updateCart();}
+  if(e.target.classList.contains('remove')){cart=cart.filter(i=>i.id!=e.target.dataset.id);updateCart();}
+});
+cartBtn.onclick=()=>cartModal.classList.remove('hidden');
+closeCart.onclick=()=>cartModal.classList.add('hidden');
+cartModal.onclick=e=>{if(e.target===cartModal)cartModal.classList.add('hidden');};
+checkoutBtn.onclick=()=>{if(!cart.length)return;let t=cart.reduce((s,i)=>s+i.price*i.quantity,0),msg=`Hello, I would like to order:%0A${cart.map(i=>`- ${i.quantity}x ${i.name} (₹${i.price*i.quantity})`).join('%0A')}%0A%0ATotal: ₹${t}`;window.open(`https://wa.me/919999999999?text=${msg}`,'_blank');cart=[];updateCart();cartModal.classList.add('hidden');};
+</script>
+</body>
+</html>
